@@ -1,0 +1,23 @@
+[package]
+name = "sm-oracle"
+description = "TEST ONLY: builds the C port (reference/sm-c) and compares it with the Rust code. Never linked into the game."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+sm-game = { workspace = true }
+sm-rom = { workspace = true }
+snes-ppu = { workspace = true }
+
+[build-dependencies]
+cc = "1"
+
+# Only crate with FFI: it needs `unsafe` to call into C. The rest of the
+# workspace stays on `unsafe_code = "forbid"`.
+[lints.rust]
+unsafe_code = "allow"
+
+[features]
+parallel = ["snes-ppu/parallel"]

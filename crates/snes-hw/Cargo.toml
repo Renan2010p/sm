@@ -1,0 +1,14 @@
+[package]
+name = "snes-hw"
+description = "SNES hardware as seen by native code: bus, $42xx registers, DMA/HDMA (no_std)."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+sm-types.workspace = true
+sm-rom.workspace = true
+snes-ppu.workspace = true
+
+[lints]
+workspace = true

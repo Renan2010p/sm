@@ -1,0 +1,17 @@
+[package]
+name = "snes-ppu"
+description = "SNES PPU (no_std) with safely parallelizable per-scanline rendering."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[features]
+default = []
+# Renders scanlines in parallel with rayon (requires std).
+parallel = ["dep:rayon"]
+
+[dependencies]
+rayon = { version = "1.12", optional = true }
+
+[lints]
+workspace = true

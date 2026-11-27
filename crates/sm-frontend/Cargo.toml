@@ -1,0 +1,25 @@
+[package]
+name = "sm-frontend"
+description = "Desktop frontend: winit window, wgpu video, simulation thread."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "sm"
+path = "src/main.rs"
+
+[dependencies]
+sm-types.workspace = true
+sm-rom.workspace = true
+sm-game.workspace = true
+snes-ppu = { workspace = true, features = ["parallel"] }
+wgpu = "30"
+winit = "0.30"
+pollster = "1"
+bytemuck = "1.25"
+log = "0.4"
+env_logger = "0.11"
+
+[lints]
+workspace = true

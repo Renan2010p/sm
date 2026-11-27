@@ -1,0 +1,15 @@
+[package]
+name = "sm-game"
+description = "Super Metroid game logic ported to safe Rust (no_std)."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+sm-types.workspace = true
+sm-rom.workspace = true
+snes-hw = { path = "../snes-hw" }
+snes-ppu.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,82 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  RUSTFLAGS: -D warnings
+
+jobs:
+  fmt:
+    name: Formatting
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt
+      - run: cargo fmt --all --check
+
+  clippy:
+    name: Clippy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo clippy --workspace --all-targets -- -D warnings
+
+  build:
+    name: Build & test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Build
+        run: cargo build --workspace --all-targets
+      - name: Test
+        # ROM-dependent tests skip themselves: the ROM is never distributed.
+        run: cargo test --workspace
+
+  no_std:
+    name: Freestanding core (thumbv7em-none-eabihf)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: thumbv7em-none-eabihf
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo build --release --target thumbv7em-none-eabihf -p sm-types -p sm-rom -p snes-ppu -p snes-hw -p sm-game
+
+  oracle:
+    name: Differential oracle vs. the C port
+    runs-on: ubuntu-latest
+    env:
+      SNESREV_SM_COMMIT: 578f90b3cc49557bb70060ad033bb90b8cf8ac50
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch the C reference (snesrev/sm)
+        run: |
+          git init -q reference/sm-c
+          git -C reference/sm-c fetch -q --depth 1 https://github.com/snesrev/sm.git "$SNESREV_SM_COMMIT"
+          git -C reference/sm-c checkout -q FETCH_HEAD
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Build the C oracle and run the ROM-free tests (PPU diff)
+        run: cargo test -p sm-oracle --release

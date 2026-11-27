@@ -1,0 +1,9 @@
+[package]
+name = "sm-types"
+description = "Freestanding (no_std) base types for the Super Metroid port: typed memory, LoROM addressing, SNES arithmetic."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
